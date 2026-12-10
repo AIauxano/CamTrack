@@ -1,0 +1,6 @@
+{
+  "name": "CamTrack",
+  "description": "Real-time package tracking, delivery route maps, and status alerts for local and online vendors in Cameroon.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

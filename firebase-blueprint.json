@@ -1,0 +1,339 @@
+{
+  "entities": {
+    "Package": {
+      "title": "Package",
+      "description": "A tracked vendor shipment in Cameroon with sender/receiver contacts, live coordinates, status, and timestamps. Clients must write FieldValue.serverTimestamp() for sentAt, createdAt, and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "trackingCode": {
+          "type": "string",
+          "description": "Human-friendly tracking identifier (e.g., CM-DLA-4821)."
+        },
+        "itemTitle": {
+          "type": "string",
+          "description": "Short description of the package contents."
+        },
+        "carrier": {
+          "type": "string",
+          "description": "Cameroon delivery agency or courier type."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PREPARING",
+            "PICKED_UP",
+            "IN_TRANSIT",
+            "OUT_FOR_DELIVERY",
+            "DELIVERED",
+            "DELAYED"
+          ],
+          "description": "Current lifecycle status of the package."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Payment mode such as MTN MoMo, Orange Money, or Cash on Delivery."
+        },
+        "codAmountXaf": {
+          "type": "integer",
+          "description": "Declared value or Cash-on-Delivery amount in XAF (FCFA)."
+        },
+        "originCity": {
+          "type": "string",
+          "description": "Cameroon city where the package was sent."
+        },
+        "originQuarter": {
+          "type": "string",
+          "description": "Neighborhood or market quarter of origin."
+        },
+        "originLandmark": {
+          "type": "string",
+          "description": "Local landmark near origin pickup point."
+        },
+        "originLat": {
+          "type": "number",
+          "description": "Origin GPS latitude."
+        },
+        "originLng": {
+          "type": "number",
+          "description": "Origin GPS longitude."
+        },
+        "destinationCity": {
+          "type": "string",
+          "description": "Cameroon destination city."
+        },
+        "destinationQuarter": {
+          "type": "string",
+          "description": "Destination neighborhood or quarter."
+        },
+        "destinationLandmark": {
+          "type": "string",
+          "description": "Local landmark near destination drop-off."
+        },
+        "destinationLat": {
+          "type": "number",
+          "description": "Destination GPS latitude."
+        },
+        "destinationLng": {
+          "type": "number",
+          "description": "Destination GPS longitude."
+        },
+        "currentLocation": {
+          "type": "string",
+          "description": "Latest reported city or checkpoint label."
+        },
+        "currentLat": {
+          "type": "number",
+          "description": "Current courier GPS latitude."
+        },
+        "currentLng": {
+          "type": "number",
+          "description": "Current courier GPS longitude."
+        },
+        "routeProgress": {
+          "type": "number",
+          "description": "Normalized delivery route progress from 0.0 to 1.0."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Full name of the sender."
+        },
+        "senderPhone": {
+          "type": "string",
+          "description": "Contact phone number of the sender."
+        },
+        "senderBusiness": {
+          "type": "string",
+          "description": "Optional shop or online store name of the vendor."
+        },
+        "receiverName": {
+          "type": "string",
+          "description": "Full name of the recipient."
+        },
+        "receiverPhone": {
+          "type": "string",
+          "description": "Contact phone number of the recipient."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Handling instructions or courier remarks."
+        },
+        "carrierGpsActive": {
+          "type": "boolean",
+          "description": "Whether the carrier phone is actively broadcasting live GPS coordinates."
+        },
+        "carrierLat": {
+          "type": "number",
+          "description": "Live latitude reported by the carrier phone GPS."
+        },
+        "carrierLng": {
+          "type": "number",
+          "description": "Live longitude reported by the carrier phone GPS."
+        },
+        "carrierAccuracyMeters": {
+          "type": "number",
+          "description": "Horizontal GPS accuracy radius in meters from the carrier phone."
+        },
+        "carrierSpeedKmh": {
+          "type": "number",
+          "description": "Live carrier movement speed in km/h."
+        },
+        "carrierBearing": {
+          "type": "number",
+          "description": "Live carrier compass bearing in degrees (0-360)."
+        },
+        "carrierGpsUpdatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest carrier phone GPS fix (FieldValue.serverTimestamp())."
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recording when the package was sent (FieldValue.serverTimestamp())."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recording document creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recording the last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "trackingCode",
+        "itemTitle",
+        "carrier",
+        "status",
+        "paymentMethod",
+        "codAmountXaf",
+        "originCity",
+        "originQuarter",
+        "originLandmark",
+        "originLat",
+        "originLng",
+        "destinationCity",
+        "destinationQuarter",
+        "destinationLandmark",
+        "destinationLat",
+        "destinationLng",
+        "currentLocation",
+        "currentLat",
+        "currentLng",
+        "routeProgress",
+        "senderName",
+        "senderPhone",
+        "senderBusiness",
+        "receiverName",
+        "receiverPhone",
+        "notes",
+        "sentAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrackingEvent": {
+      "title": "TrackingEvent",
+      "description": "Append-only checkpoint event in a package tracking timeline. Clients must write FieldValue.serverTimestamp() for createdAt.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "packageId": {
+          "type": "string",
+          "description": "Parent package document ID."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PREPARING",
+            "PICKED_UP",
+            "IN_TRANSIT",
+            "OUT_FOR_DELIVERY",
+            "DELIVERED",
+            "DELAYED"
+          ],
+          "description": "Shipment status at this checkpoint."
+        },
+        "location": {
+          "type": "string",
+          "description": "City or checkpoint label where this event occurred."
+        },
+        "description": {
+          "type": "string",
+          "description": "Human-readable update description."
+        },
+        "lat": {
+          "type": "number",
+          "description": "Checkpoint latitude."
+        },
+        "lng": {
+          "type": "number",
+          "description": "Checkpoint longitude."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the tracking event (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "packageId",
+        "status",
+        "location",
+        "description",
+        "lat",
+        "lng",
+        "createdAt"
+      ]
+    },
+    "StatusAlert": {
+      "title": "StatusAlert",
+      "description": "Real-time notification log entry for shipment status updates. Clients must write FieldValue.serverTimestamp() for createdAt.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "packageId": {
+          "type": "string",
+          "description": "Related package document ID."
+        },
+        "trackingCode": {
+          "type": "string",
+          "description": "Related package tracking code."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short alert headline."
+        },
+        "message": {
+          "type": "string",
+          "description": "Detailed notification body."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PREPARING",
+            "PICKED_UP",
+            "IN_TRANSIT",
+            "OUT_FOR_DELIVERY",
+            "DELIVERED",
+            "DELAYED"
+          ],
+          "description": "Shipment status that triggered the alert."
+        },
+        "unread": {
+          "type": "boolean",
+          "description": "Whether the alert has not yet been read."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the alert was logged (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "packageId",
+        "trackingCode",
+        "title",
+        "message",
+        "status",
+        "unread",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/packages/{packageId}": {
+      "schema": {
+        "$ref": "#/entities/Package"
+      },
+      "description": "User-scoped packages dispatched or tracked by a Cameroon vendor."
+    },
+    "/users/{userId}/packages/{packageId}/events/{eventId}": {
+      "schema": {
+        "$ref": "#/entities/TrackingEvent"
+      },
+      "description": "Chronological tracking checkpoints belonging to a specific package."
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": {
+        "$ref": "#/entities/StatusAlert"
+      },
+      "description": "Real-time status notification entries scoped to the authenticated vendor."
+    }
+  }
+}

@@ -1,0 +1,110 @@
+name: Build and Upload to Google Play
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Google Play release track"
+        required: true
+        default: "internal"
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+      status:
+        description: "Release status (use draft for first upload or before review)"
+        required: true
+        default: "draft"
+        type: choice
+        options:
+          - draft
+          - completed
+      whats_new:
+        description: "Release notes (en-US)"
+        required: false
+        default: "Live shipment tracking, Cameroon interactive road/satellite maps, and real-time carrier phone GPS tracking."
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build Signed AAB & Upload to Google Play
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode Android upload keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Missing ANDROID_KEYSTORE_BASE64 secret. See play-store/RELEASE_GUIDE.md."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "${{ github.workspace }}/my-upload-key.jks"
+
+      - name: Restore google-services.json if provided as secret
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
+          elif [ ! -f app/google-services.json ]; then
+            echo "::error::app/google-services.json is missing. Commit it or set GOOGLE_SERVICES_JSON_BASE64 secret."
+            exit 1
+          fi
+
+      - name: Build signed Android App Bundle (.aab)
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:bundleRelease --no-daemon
+
+      - name: Prepare release notes
+        run: |
+          mkdir -p play-store/whatsnew
+          cat << 'EOF' > play-store/whatsnew/whatsnew-en-US
+          ${{ inputs.whats_new || 'CamTrack release with live shipment tracking, interactive Cameroon route maps, and real-time carrier phone GPS updates.' }}
+          EOF
+
+      - name: Upload AAB artifact for download
+        uses: actions/upload-artifact@v4
+        with:
+          name: camtrack-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+      - name: Upload to Google Play Console
+        if: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        uses: r0adkll/upload-google-play@v1.1.3
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.aistudio.camtrack.krmxvp
+          releaseFiles: app/build/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track || 'internal' }}
+          status: ${{ inputs.status || 'draft' }}
+          whatsNewDirectory: play-store/whatsnew
+          mappingFile: app/build/outputs/mapping/release/mapping.txt
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "${{ github.workspace }}/my-upload-key.jks"

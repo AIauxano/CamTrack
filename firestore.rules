@@ -1,0 +1,225 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStatus(status) {
+      return status is string && status in [
+        'PREPARING',
+        'PICKED_UP',
+        'IN_TRANSIT',
+        'OUT_FOR_DELIVERY',
+        'DELIVERED',
+        'DELAYED'
+      ];
+    }
+
+    function isValidLat(lat) {
+      return (lat is float || lat is int) && lat >= -90.0 && lat <= 90.0;
+    }
+
+    function isValidLng(lng) {
+      return (lng is float || lng is int) && lng >= -180.0 && lng <= 180.0;
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidPackage(data) {
+      return data.keys().hasAll([
+               'userId', 'trackingCode', 'itemTitle', 'carrier', 'status',
+               'paymentMethod', 'codAmountXaf',
+               'originCity', 'originQuarter', 'originLandmark', 'originLat', 'originLng',
+               'destinationCity', 'destinationQuarter', 'destinationLandmark', 'destinationLat', 'destinationLng',
+               'currentLocation', 'currentLat', 'currentLng', 'routeProgress',
+               'senderName', 'senderPhone', 'senderBusiness',
+               'receiverName', 'receiverPhone', 'notes',
+               'sentAt', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'trackingCode', 'itemTitle', 'carrier', 'status',
+               'paymentMethod', 'codAmountXaf',
+               'originCity', 'originQuarter', 'originLandmark', 'originLat', 'originLng',
+               'destinationCity', 'destinationQuarter', 'destinationLandmark', 'destinationLat', 'destinationLng',
+               'currentLocation', 'currentLat', 'currentLng', 'routeProgress',
+               'senderName', 'senderPhone', 'senderBusiness',
+               'receiverName', 'receiverPhone', 'notes',
+               'carrierGpsActive', 'carrierLat', 'carrierLng',
+               'carrierAccuracyMeters', 'carrierSpeedKmh', 'carrierBearing', 'carrierGpsUpdatedAt',
+               'sentAt', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.trackingCode is string && data.trackingCode.size() >= 3 && data.trackingCode.size() <= 32 &&
+             data.itemTitle is string && data.itemTitle.size() >= 1 && data.itemTitle.size() <= 120 &&
+             data.carrier is string && data.carrier.size() >= 1 && data.carrier.size() <= 60 &&
+             isValidStatus(data.status) &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 40 &&
+             data.codAmountXaf is int && data.codAmountXaf >= 0 && data.codAmountXaf <= 50000000 &&
+             data.originCity is string && data.originCity.size() >= 1 && data.originCity.size() <= 60 &&
+             data.originQuarter is string && data.originQuarter.size() <= 100 &&
+             data.originLandmark is string && data.originLandmark.size() <= 140 &&
+             isValidLat(data.originLat) && isValidLng(data.originLng) &&
+             data.destinationCity is string && data.destinationCity.size() >= 1 && data.destinationCity.size() <= 60 &&
+             data.destinationQuarter is string && data.destinationQuarter.size() <= 100 &&
+             data.destinationLandmark is string && data.destinationLandmark.size() <= 140 &&
+             isValidLat(data.destinationLat) && isValidLng(data.destinationLng) &&
+             data.currentLocation is string && data.currentLocation.size() >= 1 && data.currentLocation.size() <= 120 &&
+             isValidLat(data.currentLat) && isValidLng(data.currentLng) &&
+             (data.routeProgress is float || data.routeProgress is int) &&
+             data.routeProgress >= 0.0 && data.routeProgress <= 1.0 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+             data.senderPhone is string && data.senderPhone.size() >= 4 && data.senderPhone.size() <= 30 &&
+             data.senderBusiness is string && data.senderBusiness.size() <= 80 &&
+             data.receiverName is string && data.receiverName.size() >= 1 && data.receiverName.size() <= 80 &&
+             data.receiverPhone is string && data.receiverPhone.size() >= 4 && data.receiverPhone.size() <= 30 &&
+             data.notes is string && data.notes.size() <= 300 &&
+             (!('carrierGpsActive' in data) || data.carrierGpsActive is bool) &&
+             (!('carrierLat' in data) || isValidLat(data.carrierLat)) &&
+             (!('carrierLng' in data) || isValidLng(data.carrierLng)) &&
+             (!('carrierAccuracyMeters' in data) || ((data.carrierAccuracyMeters is float || data.carrierAccuracyMeters is int) && data.carrierAccuracyMeters >= 0.0 && data.carrierAccuracyMeters <= 100000.0)) &&
+             (!('carrierSpeedKmh' in data) || ((data.carrierSpeedKmh is float || data.carrierSpeedKmh is int) && data.carrierSpeedKmh >= 0.0 && data.carrierSpeedKmh <= 300.0)) &&
+             (!('carrierBearing' in data) || ((data.carrierBearing is float || data.carrierBearing is int) && data.carrierBearing >= 0.0 && data.carrierBearing <= 360.0)) &&
+             (!('carrierGpsUpdatedAt' in data) || (data.carrierGpsUpdatedAt is timestamp && data.carrierGpsUpdatedAt <= request.time)) &&
+             data.sentAt is timestamp && data.sentAt <= request.time &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTrackingEvent(data, packageId) {
+      return data.keys().hasAll([
+               'userId', 'packageId', 'status', 'location', 'description', 'lat', 'lng', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'packageId', 'status', 'location', 'description', 'lat', 'lng', 'createdAt'
+             ]) &&
+             data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.packageId is string && data.packageId == packageId && data.packageId.size() <= 128 &&
+             isValidStatus(data.status) &&
+             data.location is string && data.location.size() >= 1 && data.location.size() <= 120 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 240 &&
+             isValidLat(data.lat) && isValidLng(data.lng) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidStatusAlert(data) {
+      return data.keys().hasAll([
+               'userId', 'packageId', 'trackingCode', 'title', 'message', 'status', 'unread', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'packageId', 'trackingCode', 'title', 'message', 'status', 'unread', 'createdAt'
+             ]) &&
+             data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             isValidId(data.packageId) &&
+             data.trackingCode is string && data.trackingCode.size() >= 3 && data.trackingCode.size() <= 32 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 260 &&
+             isValidStatus(data.status) &&
+             data.unread is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- USER-SCOPED COLLECTIONS ---
+    match /users/{userId} {
+      // Packages collection (contains PII: sender/receiver contact details -> strictly owner-only)
+      match /packages/{packageId} {
+        allow get: if isOwner(userId) && isValidId(packageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(packageId) &&
+                         isValidPackage(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(packageId) &&
+                         isValidPackage(incoming()) &&
+                         existing().status != 'DELIVERED' &&
+                         incoming().userId == existing().userId &&
+                         incoming().trackingCode == existing().trackingCode &&
+                         incoming().sentAt == existing().sentAt &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Advance status / live location checkpoint
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'currentLocation', 'currentLat', 'currentLng', 'routeProgress', 'notes', 'carrierGpsActive', 'updatedAt'
+                           ]) ||
+                           // Action: Live carrier phone GPS location broadcast / stop
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'carrierGpsActive', 'carrierLat', 'carrierLng', 'carrierAccuracyMeters',
+                             'carrierSpeedKmh', 'carrierBearing', 'carrierGpsUpdatedAt',
+                             'currentLocation', 'currentLat', 'currentLng', 'routeProgress', 'updatedAt'
+                           ]) ||
+                           // Action: Update shipment contact/landmark details
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'itemTitle', 'carrier', 'paymentMethod', 'codAmountXaf',
+                             'originQuarter', 'originLandmark', 'destinationQuarter', 'destinationLandmark',
+                             'senderName', 'senderPhone', 'senderBusiness',
+                             'receiverName', 'receiverPhone', 'notes', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(packageId);
+
+        // Append-only tracking timeline checkpoints
+        match /events/{eventId} {
+          allow get: if isOwner(userId) && isValidId(packageId) && isValidId(eventId);
+          allow list: if isOwner(userId) && isValidId(packageId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(packageId) &&
+                           isValidId(eventId) &&
+                           isValidTrackingEvent(incoming(), packageId) &&
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/packages/$(packageId));
+
+          allow update: if false;
+
+          allow delete: if isOwner(userId) && isValidId(packageId) && isValidId(eventId);
+        }
+      }
+
+      // Real-time status alerts log
+      match /alerts/{alertId} {
+        allow get: if isOwner(userId) && isValidId(alertId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(alertId) &&
+                         isValidStatusAlert(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(alertId) &&
+                         isValidStatusAlert(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().packageId == existing().packageId &&
+                         incoming().trackingCode == existing().trackingCode &&
+                         incoming().createdAt == existing().createdAt &&
+                         // Action: Mark alert read/unread
+                         incoming().diff(existing()).affectedKeys().hasOnly(['unread']);
+
+        allow delete: if isOwner(userId) && isValidId(alertId);
+      }
+    }
+  }
+}

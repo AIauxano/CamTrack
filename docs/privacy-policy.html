@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CamTrack — Privacy Policy</title>
+  <style>
+    :root {
+      --bg: #f7f9f7;
+      --surface: #ffffff;
+      --text: #1b2420;
+      --muted: #52615a;
+      --accent: #0f6b4b;
+      --border: #dde5e0;
+    }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: "Times New Roman", Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 28px;
+    }
+    h1 {
+      margin-top: 0;
+      color: var(--accent);
+      font-size: 2rem;
+    }
+    h2 {
+      margin-top: 28px;
+      color: var(--accent);
+      font-size: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    p, li {
+      font-size: 1.02rem;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy for CamTrack</h1>
+    <p class="meta">
+      <strong>Package ID:</strong> com.aistudio.camtrack.krmxvp<br />
+      <strong>Effective Date:</strong> December 10, 2026
+    </p>
+
+    <p>
+      CamTrack ("we", "our", or "the app") is a package tracking application built to help local vendors,
+      online sellers, carriers, and receivers across Cameroon manage deliveries and monitor shipment progress.
+      This Privacy Policy explains what data CamTrack collects, how it is used, and how you can control or delete your data.
+    </p>
+
+    <h2>1. Information We Collect</h2>
+    <ul>
+      <li>
+        <strong>Account Information:</strong> When you sign in with Google Sign-In via Firebase Authentication,
+        we receive your Google user ID, display name, and email address to authenticate your account and isolate your shipment records.
+      </li>
+      <li>
+        <strong>Shipment &amp; Contact Details:</strong> Information you voluntarily enter when creating or updating a shipment,
+        including sender name and phone number, receiver name and phone number, origin and destination cities,
+        package descriptions, tracking IDs, and delivery status updates.
+      </li>
+      <li>
+        <strong>Foreground Carrier GPS Location (Optional):</strong> When a user explicitly turns on
+        <em>Live Carrier GPS Tracking</em> for a shipment, the app accesses foreground device location
+        (precise and approximate GPS coordinates, speed, accuracy, and heading) to display the carrier's live position
+        on the shipment route map. CamTrack does <strong>not</strong> track your location in the background and only
+        collects location while live tracking is actively turned on by the user.
+      </li>
+      <li>
+        <strong>Map Tile Requests:</strong> When viewing interactive delivery maps, the app downloads map imagery
+        tiles from third-party mapping providers (OpenStreetMap, OpenTopoMap, and Esri ArcGIS), which receive standard
+        network request metadata such as your IP address.
+      </li>
+    </ul>
+
+    <h2>2. How We Use Information</h2>
+    <ul>
+      <li>To store, sync, and display your package shipments securely in Google Cloud Firestore.</li>
+      <li>To calculate delivery routes and display live carrier GPS coordinates for active deliveries.</li>
+      <li>To show local shipment status notifications on your device when you grant notification permission.</li>
+      <li>To allow you to share tracking summaries or live map pins with receivers via apps you choose (such as WhatsApp or SMS).</li>
+    </ul>
+
+    <h2>3. Data Sharing &amp; Third-Party Services</h2>
+    <p>
+      We do <strong>not</strong> sell your personal data and we do <strong>not</strong> display third-party advertisements.
+      Data is processed only by the core infrastructure providers needed to run the app:
+    </p>
+    <ul>
+      <li><strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> Secure sign-in and encrypted cloud storage of shipment records.</li>
+      <li><strong>OpenStreetMap / OpenTopoMap / Esri:</strong> Public map tile delivery for displaying Cameroon street, terrain, and satellite maps.</li>
+    </ul>
+
+    <h2>4. Data Security &amp; Retention</h2>
+    <p>
+      All data transmitted between CamTrack and Firebase is encrypted in transit over HTTPS/TLS.
+      Access to shipment records in Cloud Firestore is protected by strict authenticated security rules tied to your user account.
+      We retain your shipment records only until you delete them in the app or request account deletion.
+    </p>
+
+    <h2>5. Your Rights &amp; Data Deletion</h2>
+    <p>
+      You can delete individual shipments directly inside the CamTrack app at any time, and you can stop Live Carrier GPS
+      broadcasting immediately with one tap. To request complete deletion of your account and all associated Firestore records,
+      please contact us at the email address below with the subject line <em>"CamTrack Data Deletion Request"</em>.
+      Requests are processed within 30 days.
+    </p>
+
+    <h2>6. Children's Privacy</h2>
+    <p>
+      CamTrack is a business and logistics utility intended for general adult use and is not directed to children under 13.
+    </p>
+
+    <h2>7. Changes to This Policy</h2>
+    <p>
+      We may update this Privacy Policy as CamTrack evolves. Any updates will be published on this page with a revised effective date.
+    </p>
+
+    <h2>8. Contact Us</h2>
+    <p>
+      If you have questions about this Privacy Policy or want to request account/data deletion, contact:<br />
+      <strong>Email:</strong> effischcl22@gmail.com
+    </p>
+
+    <footer>
+      &copy; 2026 CamTrack. All rights reserved.
+    </footer>
+  </main>
+</body>
+</html>
